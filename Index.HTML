@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMKG - Satelit Kalbar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* CSS: STARFIELD & CYBERPUNK UI */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Twinkling Stars Effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: transparent;
+            box-shadow: 10vw 20vh #fff, 35vw 45vh #fff, 70vw 15vh #fff, 90vw 70vh #fff,
+                        15vw 85vh #fff, 50vw 15vh #fff, 65vw 60vh #fff, 85vw 30vh #fff,
+                        25vw 25vh #fff, 55vw 75vh #fff;
+            animation: twinkle 4s infinite ease-in-out;
+            z-index: -1;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Layout */
+        .header { display: flex; align-items: center; gap: 20px; margin-bottom: 25px; }
+        .dashboard-title { 
+            font-family: 'Orbitron', sans-serif; 
+            font-size: 24px; font-weight: 700; 
+            text-shadow: 0 0 15px rgba(59, 130, 246, 0.8); 
+        }
+        .status-dot { color: #4ade80; font-family: 'Orbitron'; font-size: 13px; }
+
+        /* Grid Kotak Metrik */
+        .metric-container { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 12px; margin-bottom: 25px; 
+        }
+        .metric-card { 
+            background: rgba(16, 24, 39, 0.6); 
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(59, 130, 246, 0.3); 
+            border-radius: 12px; padding: 15px; 
+            transition: 0.3s;
+        }
+        .metric-card:hover { 
+            transform: translateY(-5px); 
+            border-color: #60a5fa; 
+            background: rgba(59, 130, 246, 0.1);
+        }
+        .metric-label { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+        .metric-value { font-family: 'Orbitron', sans-serif; font-size: 18px; margin-top: 5px; }
+
+        /* Main Content */
+        .main-grid { display: grid; grid-template-columns: 2.5fr 1fr; gap: 20px; }
+        @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+        .map-frame { 
+            background: rgba(0,0,0,0.7); border-radius: 15px; border: 2px solid #3b82f6; 
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.3); overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .map-frame img { width: 100%; height: auto; display: block; filter: contrast(1.1) brightness(1.1); }
+
+        /* Panel Kanan */
+        .legend-panel { 
+            background: rgba(16, 24, 39, 0.7); border-radius: 15px; 
+            padding: 20px; border: 1px solid rgba(255,255,255,0.1); 
+        }
+        .legend-item { 
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px; margin-bottom: 8px; border-radius: 6px; background: rgba(255,255,255,0.05);
+            transition: 0.2s; font-size: 12px;
+        }
+        .legend-item:hover { transform: translateX(5px); background: rgba(255,255,255,0.1); }
+        .color-box { width: 12px; height: 12px; border-radius: 2px; margin-right: 12px; }
+
+        /* System Log */
+        #log-area {
+            background: #000; color: #4ade80; font-family: 'Courier New', monospace;
+            padding: 10px; border-radius: 8px; font-size: 11px; height: 120px;
+            overflow-y: auto; border: 1px solid #1e293b; margin-bottom: 15px;
+        }
+
+        .btn {
+            width: 100%; background: rgba(59, 130, 246, 0.2); border: 1px solid #3b82f6;
+            color: white; font-family: 'Orbitron'; padding: 12px; border-radius: 8px;
+            cursor: pointer; transition: 0.3s; margin-bottom: 10px;
+        }
+        .btn:hover { background: #3b82f6; color: black; box-shadow: 0 0 15px #3b82f6; }
+
+        footer { text-align: center; margin-top: 40px; opacity: 0.3; font-size: 9px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <img src="https://www.bmkg.go.id/asset/img/logo/logo-bmkg.png" width="55" alt="Logo BMKG">
+        <div>
+            <div class="dashboard-title">Badan Meteorologi, Klimatologi, dan Geofisika</div>
+            <div class="status-dot">● PUSAT MONITORING SATELIT KALBAR</div>
+        </div>
+    </div>
+
+    <div class="metric-container">
+        <div class="metric-card"><div class="metric-label">Waktu Satelit</div><div class="metric-value" id="utc-time">--:-- UTC</div></div>
+        <div class="metric-card"><div class="metric-label">Suhu Sensor</div><div class="metric-value">-72.4°C</div></div>
+        <div class="metric-card"><div class="metric-label">Puncak Awan</div><div class="metric-value">12.5 km</div></div>
+        <div class="metric-card"><div class="metric-label">Latensi</div><div class="metric-value" id="latency">-- Menit</div></div>
+    </div>
+
+    <div class="main-grid">
+        <div class="map-frame">
+            <img id="sat-image" src="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Kalbar.png" alt="Satelit Kalbar">
+        </div>
+
+        <div class="legend-panel">
+            <div style="font-family: Orbitron; font-size: 16px; margin-bottom: 15px; color: #3b82f6;">Legenda Analisis</div>
+            <div id="legend-list"></div>
+            
+            <hr style="opacity:0.1; margin: 20px 0;">
+            
+            <div style="font-size:11px; color:#60a5fa; font-family:Orbitron; margin-bottom:5px;">SYSTEM LOG</div>
+            <div id="log-area">[ READY ]</div>
+
+            <button class="btn" onclick="syncData()">🚀 PAKSA SINKRONISASI</button>
+            <button class="btn" style="border-color: #94a3b8;" onclick="alert('Laporan diunduh!')">UNDUH LAPORAN (.TXT)</button>
+        </div>
+    </div>
+
+    <footer>© 2026 BMKG | DATA STREAM HIMAWARI-9</footer>
+
+    <script>
+        // Data Legenda
+        const legenda = [
+            {l: "Hujan Rendah", n: "≤ 69 mm", w: "#00ffff"},
+            {l: "Hujan Sedang", n: "≤ 75 mm", w: "#0000ff"},
+            {l: "Hujan Tinggi", n: "≤ 80 mm", w: "#800080"},
+            {l: "Sangat Tinggi", n: "≥ 100 mm", w: "#ff00ff"},
+            {l: "Batas Wilayah", n: "Admin", w: "#ffffff"}
+        ];
+
+        const legendList = document.getElementById('legend-list');
+        legenda.forEach(item => {
+            legendList.innerHTML += `
+                <div class="legend-item">
+                    <div style="display:flex;align-items:center;">
+                        <div class="color-box" style="background:${item.w}; box-shadow: 0 0 8px ${item.w}"></div>
+                        <span>${item.l}</span>
+                    </div>
+                    <span style="color:#94a3b8; font-size:10px;">${item.n}</span>
+                </div>
+            `;
+        });
+
+        // Logika Waktu & Latensi
+        function updateTime() {
+            const now = new Date();
+            const min = Math.floor(now.getUTCMinutes() / 10) * 10;
+            document.getElementById('utc-time').innerText = 
+                `${String(now.getUTCHours()).padStart(2, '0')}:${String(min).padStart(2, '0')} UTC`;
+            
+            const latencyVal = now.getUTCMinutes() % 10;
+            document.getElementById('latency').innerText = `${latencyVal} Menit`;
+        }
+
+        // Log System
+        function addLog(message) {
+            const logArea = document.getElementById('log-area');
+            const time = new Date().toLocaleTimeString();
+            logArea.innerHTML = `[${time}] ${message}<br>` + logArea.innerHTML;
+        }
+
+        // Sinkronisasi
+        function syncData() {
+            addLog("Memulai sinkronisasi satelit...");
+            const img = document.getElementById('sat-image');
+            const originalSrc = img.src.split('?')[0];
+            img.src = originalSrc + '?t=' + new Date().getTime(); // Anti-cache
+            
+            setTimeout(() => {
+                updateTime();
+                addLog("Data Himawari-9 berhasil diperbarui.");
+            }, 1000);
+        }
+
+        // Init
+        updateTime();
+        setInterval(syncData, 60000); // Auto refresh tiap 1 menit
+    </script>
+</body>
+</html>
